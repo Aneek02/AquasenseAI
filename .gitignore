@@ -1,0 +1,21 @@
+# Python Virtual Environment
+venv/
+env/
+.venv/
+
+# Byte-compiled / optimized / cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS artifacts
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Temporary and log files
+*.tmp
+*.log
+
+# Slide generator script output
+batch.json
