@@ -265,7 +265,7 @@ def apply_plotly_theme(fig, height=350):
         plot_bgcolor="rgba(15, 23, 42, 0.4)",
         font=dict(family="Plus Jakarta Sans", color="#CBD5E1"),
         height=height,
-        margin=dict(l=20, r=20, t=40, b=20),
+        margin=dict(l=55, r=55, t=45, b=35),
         hoverlabel=dict(bgcolor="#1E293B", font_size=12, font_family="Plus Jakarta Sans")
     )
     return fig
@@ -407,7 +407,9 @@ if app_section == "💧 Water Pollution & Potability":
                         showlegend=True,
                         legend=dict(orientation="h", yanchor="bottom", y=-0.25, xanchor="center", x=0.5)
                     )
-                    st.plotly_chart(apply_plotly_theme(fig_radar, height=360), use_container_width=True)
+                    fig_radar = apply_plotly_theme(fig_radar, height=370)
+                    fig_radar.update_layout(margin=dict(l=65, r=65, t=35, b=50))
+                    st.plotly_chart(fig_radar, use_container_width=True)
 
                 with ch2:
                     st.markdown("##### 📊 Safety Probability Gauge & Risk Margin")
