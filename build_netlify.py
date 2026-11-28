@@ -12,7 +12,7 @@ INDEX_HTML = """<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
   <title>AquaSense AI | Smart Water Resource Management</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/mountable@0.77.0/build/stlite.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.12.3/build/stlite.css" />
   <style>
     body { margin: 0; background-color: #0b132b; color: #e2e8f0; font-family: system-ui, -apple-system, sans-serif; }
     #boot-banner {
@@ -36,9 +36,10 @@ INDEX_HTML = """<!DOCTYPE html>
       </p>
     </div>
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/@stlite/mountable@0.77.0/build/stlite.js"></script>
-  <script>
-    stlite.mount({
+  <script type="module">
+    import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.12.3/build/stlite.js";
+
+    mount({
       requirements: ["pandas", "numpy", "scikit-learn", "plotly", "joblib"],
       entrypoint: "app.py",
       files: {
