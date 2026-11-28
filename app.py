@@ -158,20 +158,71 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+def _train_model_in_memory(kind):
+    """Train a pipeline directly from data/*.csv if pre-saved .joblib cannot load."""
+    from sklearn.compose import ColumnTransformer
+    from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
+    from sklearn.impute import SimpleImputer
+    from sklearn.model_selection import train_test_split
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+    if kind == "water":
+        df = pd.read_csv(os.path.join(DATA_DIR, "water_potability.csv"))
+        X, y = df.drop(columns=["Potability"]), df["Potability"]
+        X_train, _, y_train, _ = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+        pipe = Pipeline([
+            ("imputer", SimpleImputer(strategy="median")),
+            ("scaler", StandardScaler()),
+            ("classifier", RandomForestClassifier(n_estimators=150, max_depth=12, random_state=42)),
+        ])
+        return pipe.fit(X_train, y_train)
+
+    if kind == "flood":
+        df = pd.read_csv(os.path.join(DATA_DIR, "flood_prediction.csv"))
+        df.columns = df.columns.str.strip()
+        y = (df["FLOODS"].str.strip().str.upper() == "YES").astype(int)
+        cols = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC", "ANNUAL RAINFALL"]
+        X_train, _, y_train, _ = train_test_split(df[cols], y, test_size=0.2, random_state=42, stratify=y)
+        pipe = Pipeline([
+            ("imputer", SimpleImputer(strategy="mean")),
+            ("scaler", StandardScaler()),
+            ("classifier", GradientBoostingClassifier(n_estimators=100, random_state=42)),
+        ])
+        return pipe.fit(X_train, y_train)
+
+    df = pd.read_csv(os.path.join(DATA_DIR, "irrigation_data.csv"))
+    X, y = df[["crop", "moisture", "temp"]], df["pump"]
+    X_train, _, y_train, _ = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+    pre = ColumnTransformer([
+        ("num", StandardScaler(), ["moisture", "temp"]),
+        ("cat", OneHotEncoder(handle_unknown="ignore"), ["crop"]),
+    ])
+    pipe = Pipeline([
+        ("preprocessor", pre),
+        ("classifier", RandomForestClassifier(n_estimators=100, random_state=42)),
+    ])
+    return pipe.fit(X_train, y_train)
+
+
 # Cache Models
 @st.cache_resource
 def load_models():
     models = {}
-    wp_path = os.path.join(MODELS_DIR, "water_potability_model.joblib")
-    fl_path = os.path.join(MODELS_DIR, "flood_prediction_model.joblib")
-    ir_path = os.path.join(MODELS_DIR, "irrigation_model.joblib")
-    
-    if os.path.exists(wp_path):
-        models["water"] = joblib.load(wp_path)
-    if os.path.exists(fl_path):
-        models["flood"] = joblib.load(fl_path)
-    if os.path.exists(ir_path):
-        models["irrigation"] = joblib.load(ir_path)
+    specs = {
+        "water": "water_potability_model.joblib",
+        "flood": "flood_prediction_model.joblib",
+        "irrigation": "irrigation_model.joblib",
+    }
+    for key, filename in specs.items():
+        path = os.path.join(MODELS_DIR, filename)
+        if os.path.exists(path):
+            try:
+                models[key] = joblib.load(path)
+                continue
+            except Exception:
+                pass
+        models[key] = _train_model_in_memory(key)
     return models
 
 # Cache Irrigation Dataset for Decision Space Visualization

@@ -19,3 +19,7 @@ desktop.ini
 
 # Slide generator script output
 batch.json
+
+# Netlify local state (never commit)
+.netlify/
+netlify_dist/
